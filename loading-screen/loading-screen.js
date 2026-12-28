@@ -12,6 +12,7 @@
  *   font ("Google Sans Flex"), iconFont ("Material Symbols Rounded"; "" = không đợi), iconProbe   phông cần đợi trước khi ẩn
  *   minShow (700ms), maxWait (6000ms), doneMs (1300ms)   thời gian tối thiểu hiện / trần chờ / chờ animation trượt xong
  *   autoFinish (true)   false = tự gọi LoadingScreen.finish() khi app sẵn sàng
+ *   enabled (true)      false = tắt hẳn splash trên trang này (không dựng lớp phủ, chỉ có API rỗng + sự kiện loading-done)
  * API: LoadingScreen.finish() (ẩn có animation), LoadingScreen.finishNow() (ẩn ngay), LoadingScreen.isActive().
  * Sự kiện khi ẩn xong: "loading-done" và "mp-loading-done" (tên cũ, giữ để tương thích). Html có class .lo-active trong lúc đang hiện.
  * Móc tuỳ chọn: window.__splashSeasonPre(overlay) -> số ms cần chờ thêm trước khi chữ trượt lên (hiệu ứng theo mùa).
@@ -25,7 +26,7 @@
         title: 'Media Player', by: 'By Phong VN',
         reportMail: 'phongvn406@gmail.com', reportLabel: 'BÁO CÁO', reportTitle: 'Báo cáo lỗi khẩn cấp',
         font: 'Google Sans Flex', iconFont: 'Material Symbols Rounded', iconProbe: 'play_arrow pause skip_next settings',
-        minShow: 700, maxWait: 6000, doneMs: 1300, autoFinish: true
+        minShow: 700, maxWait: 6000, doneMs: 1300, autoFinish: true, enabled: true
     };
     function assign(src) {
         if (!src) return;
@@ -41,6 +42,14 @@
     assign(ds);   // dataset đã tự đổi data-report-mail -> reportMail
 
     var root = document.documentElement;
+    // enabled=false: trang này không dùng splash -> không dựng gì, API vẫn có (rỗng) và vẫn bắn sự kiện "loading-done" để code phía app không phải rẽ nhánh
+    if (!cfg.enabled) {
+        var noop = function () {};
+        window.LoadingScreen = { finish: noop, finishNow: noop, isActive: function () { return false; }, config: cfg, enabled: false };
+        window.__hideLoadingImmediate = noop;
+        setTimeout(function () { ['loading-done', 'mp-loading-done'].forEach(function (n) { window.dispatchEvent(new CustomEvent(n)); }); }, 0);
+        return;
+    }
     var loader = document.getElementById('loading-overlay');
     function build() {
         if (loader) return;
