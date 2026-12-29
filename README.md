@@ -28,7 +28,7 @@ Lớp phủ "tên app + By ..." với vòng quay, đợi trang + phông + icon t
 <link rel="stylesheet" href="loading-screen/loading-screen.css">
 <script src="loading-screen/m3e-loader.js"></script>
 <script src="loading-screen/loading-screen.js"
-        data-title="Tên app" data-by="By Phong VN" data-report-mail="mail@example.com"></script>
+        data-title="Tên app" data-by="By Phong VN"></script>
 ```
 
 Cần các biến màu Material (`--md-sys-color-surface`, `-primary`, `-on-surface`, `-secondary-container`).
@@ -52,7 +52,8 @@ hoặc `window.LoadingScreenConfig = { enabled: false }` đặt trước khi n�
 | `enabled` | true | false = tắt splash trên trang này |
 | `title` | Media Player | chữ lớn ở giữa |
 | `by` | By Phong VN | dòng nhỏ bên dưới |
-| `reportMail` | phongvn406@gmail.com | mail của nút BÁO CÁO (hiện sau ~8 giây nếu bị kẹt) |
+| `showReport` | false | true = hiện nút BÁO CÁO (mặc định ẩn) |
+| `reportMail` | phongvn406@gmail.com | mail của nút BÁO CÁO (chỉ khi `showReport` = true, hiện sau ~8 giây nếu bị kẹt) |
 | `reportLabel`, `reportTitle` | BÁO CÁO / Báo cáo lỗi khẩn cấp | chữ của nút |
 | `font` | Google Sans Flex | phông cần đợi |
 | `iconFont` | Material Symbols Rounded | đặt `""` nếu app không dùng |

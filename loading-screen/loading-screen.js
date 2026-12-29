@@ -1,14 +1,15 @@
 /*! loading-screen.js — Màn hình chờ (splash) dùng chung. Đi kèm css/loading-screen.css
  *
  * Việc nó làm: tự dựng lớp phủ "tên app + By ... + vòng quay", đưa lên top layer (popover) che mọi thứ, đợi trang + phông chữ + icon tải xong
- * (có trần thời gian để không bao giờ kẹt) rồi trượt lên và mờ dần. Có nút "Báo cáo" (mailto viết cứng, không phụ thuộc JS) hiện sau ~8 giây nếu bị kẹt.
+ * (có trần thời gian để không bao giờ kẹt) rồi trượt lên và mờ dần. Nút "Báo cáo" (mailto viết cứng, hiện sau ~8 giây nếu bị kẹt) MẶC ĐỊNH TẮT, bật bằng showReport=true.
  *
  * Dùng ở repo khác (đặt ngay đầu <body>, sau khi đã nạp js/24-m3e-loader.js nếu muốn có vòng quay):
  *   <link rel="stylesheet" href="css/loading-screen.css">
- *   <script src="js/loading-screen.js" data-title="Clock" data-by="By Phong VN" data-report-mail="you@example.com"></script>
+ *   <script src="js/loading-screen.js" data-title="Clock" data-by="By Phong VN"></script>
  *
  * Cấu hình: thuộc tính data-* trên thẻ <script> (kebab-case) hoặc window.LoadingScreenConfig = {...} đặt trước khi nạp:
- *   title, by, reportMail, reportLabel, reportTitle   chữ hiển thị / địa chỉ mail của nút Báo cáo
+ *   title, by   chữ hiển thị
+ *   showReport (false)   true = hiện nút Báo cáo; reportMail, reportLabel, reportTitle = địa chỉ mail / chữ của nút
  *   font ("Google Sans Flex"), iconFont ("Material Symbols Rounded"; "" = không đợi), iconProbe   phông cần đợi trước khi ẩn
  *   minShow (700ms), maxWait (6000ms), doneMs (1300ms)   thời gian tối thiểu hiện / trần chờ / chờ animation trượt xong
  *   autoFinish (true)   false = tự gọi LoadingScreen.finish() khi app sẵn sàng
@@ -24,7 +25,7 @@
     var cur = document.currentScript, ds = (cur && cur.dataset) || {};
     var cfg = {
         title: 'Media Player', by: 'By Phong VN',
-        reportMail: 'phongvn406@gmail.com', reportLabel: 'BÁO CÁO', reportTitle: 'Báo cáo lỗi khẩn cấp',
+        showReport: false, reportMail: 'phongvn406@gmail.com', reportLabel: 'BÁO CÁO', reportTitle: 'Báo cáo lỗi khẩn cấp',
         font: 'Google Sans Flex', iconFont: 'Material Symbols Rounded', iconProbe: 'play_arrow pause skip_next settings',
         minShow: 700, maxWait: 6000, doneMs: 1300, autoFinish: true, enabled: true
     };
@@ -59,11 +60,15 @@
         var t = document.createElement('div'); t.id = 'loading-title'; t.setAttribute('role', 'img'); t.setAttribute('aria-label', cfg.title); t.textContent = cfg.title;
         var by = document.createElement('div'); by.id = 'loading-by'; by.textContent = cfg.by;
         var ind = document.createElement('div'); ind.id = 'loading-ind'; ind.setAttribute('aria-hidden', 'true'); ind.appendChild(document.createElement('m3e-loader'));
-        // Nút Báo cáo: href mailto tối giản viết thẳng, không phụ thuộc JS khác -> luôn mở đúng mail kể cả khi app kẹt ở Loading
-        var a = document.createElement('a'); a.id = 'loading-report-btn'; a.title = cfg.reportTitle; a.setAttribute('data-i18n-title', 'loading.report_title');
-        a.href = 'mailto:' + cfg.reportMail;
-        var s = document.createElement('span'); s.setAttribute('data-i18n', 'loading.report_btn'); s.textContent = cfg.reportLabel; a.appendChild(s);
-        loader.append(t, by, ind, a);
+        var a = null;
+        if (cfg.showReport) {
+            // Nút Báo cáo: href mailto tối giản viết thẳng, không phụ thuộc JS khác -> luôn mở đúng mail kể cả khi app kẹt ở Loading
+            var a = document.createElement('a'); a.id = 'loading-report-btn'; a.title = cfg.reportTitle; a.setAttribute('data-i18n-title', 'loading.report_title');
+            a.href = 'mailto:' + cfg.reportMail;
+            var s = document.createElement('span'); s.setAttribute('data-i18n', 'loading.report_btn'); s.textContent = cfg.reportLabel; a.appendChild(s);
+        }
+        loader.append(t, by, ind);
+        if (a) loader.append(a);
         (document.body || root).appendChild(loader);
     }
     build();
